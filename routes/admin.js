@@ -67,6 +67,46 @@ adminRouter.post("/course", adminMiddleware, async function(req, res){
   })
 })
 
+adminRouter.put("/course", adminMiddleware ,async function(req, res){
+  const adminId = req.adminId;
+
+  const { title , description , imageUrl, price, courceId } = req.body;
+  
+  const course = await courseModel.updateOne({
+
+    _id : courseId,
+    creatorId : adminId 
+  }, {
+    title : title,
+    description : description,
+    imageUrl : imageUrl,
+    price : price,
+   
+  })
+  res.json({
+    message : "course updated",
+    courseId : course._id
+  })
+})
+
+adminRouter.get("/course/bulk", adminMiddleware ,async function(req, res){
+  const adminId = req.adminId;
+
+  const courses = await courseModel.find({
+  creatorId : adminId 
+  }, {
+    title : title,
+    description : description,
+    imageUrl : imageUrl,
+    price : price,
+   
+  })
+  res.json({
+    message : "course updated",
+    courses
+  })
+})
+
 module.exports = {
   adminRouter : adminRouter
 }
