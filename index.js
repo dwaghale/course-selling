@@ -1,3 +1,4 @@
+require('dotenv').config()
 const express = require("express");
 const mongoose = require("mongoose");
 const app = express();
@@ -16,7 +17,7 @@ app.use("/course" , courseRouter);
 
 
 async function main() {
-  await mongoose.connect("mongodb+srv://shivamwaghale23_db_user:0NGObFBsPVdWsY5M@shopsphere-cluster.fo45uqf.mongodb.net/courseSelling");
+  await mongoose.connect(process.env.MONGO_URL);
   app.listen(3000);
   console.log("listening on 3000 port");
 }
