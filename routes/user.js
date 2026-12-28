@@ -1,30 +1,65 @@
 
-// const express = require("express");
-// const Router = express.Router;
+  // const express = require("express");
+  // const Router = express.Router;
 
-const {Router} = require("express");
-const userRouter = Router();
+  const {Router} = require("express");
+  const {userModel} = require("../db");
+  const jwt = require("jsonwebtoken");
+  const JWT_USER_PASSWORD = "asdasd123";
 
 
+  const userRouter = Router();
+  userRouter.post("/signup", async function(req, res){
 
-userRouter.post("/signup", function(req, res){
-  res.json({
-    message : "signup ep"
+    const {email, password, firstName,  lastName} = req.body; 
+
+    await userModel.create ({
+      email : email,
+      password : password,
+      firstName : firstName,
+      lastName : lastName
+    })
+
+    res.json({
+      message : "signup succeded"
+    })
   })
-})
-userRouter.post("/signin", function(req, res){
-  res.json({
-    message : "signin ep"
+
+
+  userRouter.post("/signin", async function(req, res){
+
+  const {email , password} = req.body;
+
+  const user = await userModel.findOne({
+    email : email,
+    password : password
   })
-})
 
-userRouter.get("/purchases", function(req, res){
-  res.json({
-    message : "ownPurchase"
+  if(user) {
+    const token = jwt.sign({
+      id : user._id
+    },JWT_USER_PASSWORD);
+
+    res.json({
+      token : token
+    })
+  }
+  else{
+    res.status(403).json({
+      message : "Incorrect credentials"
+    })
+  }
+
+
   })
-})
+
+  userRouter.get("/purchases", function(req, res){
+    res.json({
+      message : "ownPurchase"
+    })
+  })
 
 
-module.exports = {
-  userRouter : userRouter
-}
+  module.exports = {
+    userRouter : userRouter
+  }

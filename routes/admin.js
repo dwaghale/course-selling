@@ -1,19 +1,51 @@
 const {Router} = require("express");
 const adminRouter = Router();
 const {adminModel} = require("../db");
+const jwt = require("jsonwebtoken");
+const JWT_ADMIN_PASSWORD = "asdasd456";
 
 
-adminRouter.post("/signup", function(req, res){
-  res.json({
-    message : " admin signup ep"
-  })
+adminRouter.post("/signup", async function(req, res){
+
+  const {email, password, firstName,  lastName} = req.body; 
+
+    await adminModel.create ({
+      email : email,
+      password : password,
+      firstName : firstName,
+      lastName : lastName
+    })
+
+    res.json({
+      message : "signup succeded from admin EP"
+    })
+  
+  
 })
 
 
-adminRouter.post("/signin", function(req, res){
-  res.json({
-    message : "admin signin ep"
+adminRouter.post("/signin", async function(req, res){
+  const {email , password} = req.body;
+
+  const admin = await adminModel.findOne({
+    email : email,
+    password : password
   })
+
+  if(admin) {
+    const token = jwt.sign({
+      id : admin._id
+    },JWT_ADMIN_PASSWORD);
+
+    res.json({
+      token : token
+    })
+  }
+  else{
+    res.status(403).json({
+      message : "Incorrect credentials for admin"
+    })
+  }
 })
 
 module.exports = {
